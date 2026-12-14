@@ -1,0 +1,488 @@
+CS 361 | Standard ML
+SOSML 1.6.11
+2026-12-14T00:27:42.356Z
+
+Functions and inferred types
+val f = fn: real * real → real;
+ val sqrt = fn: real → real;
+ val three = 3: int;
+ val five = 5: int;
+ val double = fn: int → int;
+ val max = fn: int * int * int → int;
+ val factorial = fn: int → int;
+ val gcd = fn: int * int → int;
+ val t1 = (1, 2, 3): int * int * int;
+ val t2 = (4, (5.0, 6)): int * (real * int);
+ val t3 = (7, 8.0, "nine"): int * real * string;
+ val concat = fn: ∀ ''a . ''a list * ''a list → ''a list;
+ val length = fn: ∀ ''a . ''a list → int;
+ val doubleall = fn: int list → int list;
+ val reverse = fn: ∀ ''a . ''a list → ''a list;
+ val fact = fn: int → int;
+ val reverse1 = fn: ∀ 'a . 'a list → 'a list;
+ val apply = fn: ∀ ''a 'b . (''a → 'b) * ''a list → 'b list;
+ val square = fn: int → int;
+ val exp = fn: int * int → int;
+ val exp1 = fn: int → int → int;
+ val powerOfThree = fn: int → int;
+ val powerOfTen = fn: int → int;
+ val Zero = Zero: Nat;
+ val Suc = Suc: Nat → Nat;
+ val plus = fn: Nat → Nat → Nat;
+ val times = fn: Nat → Nat → Nat;
+ val natint = fn: Nat → int;
+ val intnat = fn: int → Nat;
+ val btempty = btempty: ∀ 'a . 'a BinaryTree;
+ val bt = bt: ∀ 'a . 'a * 'a BinaryTree * 'a BinaryTree → 'a BinaryTree;
+ val Tree = bt (2, btempty, bt (3, btempty, bt (7, bt (6, bt (5, btempty, …), btempty), bt (8, btempty, btempty)))): int BinaryTree;
+ val lookup = fn: int BinaryTree * int → bool;
+ val inorder = fn: ∀ 'a . 'a BinaryTree → 'a list;
+ val preorder = fn: ∀ 'a . 'a BinaryTree → 'a list;
+ val postorder = fn: ∀ 'a . 'a BinaryTree → 'a list;
+ val left_subtree = fn: ∀ 'a . 'a BinaryTree → 'a BinaryTree;
+ val right_subtree = fn: ∀ 'a . 'a BinaryTree → 'a BinaryTree;
+ val label_has_nil_argument = label_has_nil_argument: exn;
+ val label = fn: ∀ 'a . 'a BinaryTree → 'a;
+ val Tree1 = bt (3, btempty, btempty): int BinaryTree;
+ val Tree2 = bt (5, bt (1, btempty, btempty), btempty): int BinaryTree;
+ val Tree3 = bt (7, bt (4, btempty, btempty), bt (12, btempty, btempty)): int BinaryTree;
+ val Tree4 = bt ("*", bt ("/", bt ("-", bt ("…", …), bt …), bt ("5", btempty, …)), bt ("exp", bt ("+", bt (…), bt …), bt ("3", btempty, …))): string BinaryTree;
+ val Expression = bt ("+", bt ("*", bt ("+", bt ("…", …), bt …), bt ("*", bt (…), bt …)), bt ("*", bt ("1", btempty, btempty), bt ("6", btempty, …))): string BinaryTree;
+ val fib = fn: int → int;
+ val addFive = fn: int list → int list;
+ val addFiveMap = fn: int list → int list;
+ datatype Nat = {
+   con Zero = Zero: Nat;
+   con Suc = Suc: Nat → Nat;
+ };
+ datatype 'a BinaryTree = {
+   con btempty = btempty: ∀ 'a . 'a BinaryTree;
+   con bt = bt: ∀ 'a . 'a * 'a BinaryTree * 'a BinaryTree → 'a BinaryTree;
+ };
+ structure Intro = struct
+   val numbers = [1, 4, 5]: int list;
+   val pair = (1, 1): int * int;
+   val f = fn: int → int;
+ end;
+ structure Patterns = struct
+   val reverse = fn: ∀ 'a . 'a list → 'a list;
+   val concat = fn: ∀ 'a . 'a list * 'a list → 'a list;
+ end;
+ structure Previous = struct
+   val fib = fn: int → int;
+ end;
+ structure Exercises = struct
+   val pair = (4, 2.5): int * real;
+   val first = fn: int * real → int;
+   val flags = [true, false]: bool list;
+   val groups = [[true, false], [], [true]]: bool list list;
+   val f = fn: int * real → real;
+ end;
+
+Examples from the slides
+
+SML 13-18. Inspect the types inferred at the prompt.
+- 3;
+val it = 3: int;
+- 3+2;
+val it = 5: int;
+- sqrt(2.0);
+val it = 1.4142135623730951: real;
+- not(true);
+val it = false: bool;
+- true andalso false;
+val it = false: bool;
+- ~1.2;
+val it = ~1.2: real;
+- 1.5e12;
+val it = 1500000000000.0: real;
+- ~12;
+val it = ~12: int;
+- 14;
+val it = 14: int;
+- 3+5;
+val it = 8: int;
+- true;
+val it = true: bool;
+- "nine";
+val it = "nine": string;
+- "";
+val it = "": string;
+- three;
+val it = 3: int;
+- five;
+val it = 5: int;
+- three + five;
+val it = 8: int;
+- double;
+val it = fn: int → int;
+- double(222);
+val it = 444: int;
+- max(3,2,2);
+val it = 3: int;
+
+SML 19-23. Recursion and tuples
+- factorial(5);
+val it = 120: int;
+- factorial(10);
+val it = 3628800: int;
+- gcd(12,30);
+val it = 6: int;
+- gcd(1,20);
+val it = 1: int;
+- gcd(126,2357);
+val it = 1: int;
+- gcd(125,56345);
+val it = 5: int;
+- t1;
+val it = (1, 2, 3): int * int * int;
+- t2;
+val it = (4, (5.0, 6)): int * (real * int);
+- t3;
+val it = (7, 8.0, "nine"): int * real * string;
+- #1(t1);
+val it = 1: int;
+- #1(t2);
+val it = 4: int;
+- #2(t2);
+val it = (5.0, 6): real * int;
+- #2(#2(t2));
+val it = 6: int;
+- #3(t3);
+val it = "nine": string;
+
+SML 24-36. Lists and equality
+- [1,2,3];
+val it = [1, 2, 3]: int list;
+- [true,false,true];
+val it = [true, false, true]: bool list;
+- [[1,2,3],[4,5],[6]];
+val it = [[1, 2, 3], [4, 5], [6]]: int list list;
+- [];
+val it = []: ∀ 'a . 'a list;
+- nil;
+val it = []: ∀ 'a . 'a list;
+- hd [1,2,3];
+val it = 1: int;
+- hd [[1,2],[3]];
+val it = [1, 2]: int list;
+- tl [1,2,3];
+val it = [2, 3]: int list;
+- tl [[1,2],[3]];
+val it = [[3]]: int list list;
+- hd;
+val it = fn: ∀ 'a . 'a list → 'a;
+- tl;
+val it = fn: ∀ 'a . 'a list → 'a list;
+- 5::[];
+val it = [5]: int list;
+- 1::[2,3];
+val it = [1, 2, 3]: int list;
+- [1,2]::[[3],[4,5,6,7]];
+val it = [[1, 2], [3], [4, 5, 6, 7]]: int list list;
+- [1,2,3] = [1,2,3];
+val it = true: bool;
+- [1,2] = [2,1];
+val it = false: bool;
+- tl [1] = [];
+val it = true: bool;
+- concat([1,2],[3]);
+val it = [1, 2, 3]: int list;
+- concat([],[1,2]);
+val it = [1, 2]: int list;
+- concat([1,2],[]);
+val it = [1, 2]: int list;
+- [1,2,3] = 1::[2,3];
+val it = true: bool;
+- concat([1,2],[3,4,5]);
+val it = [1, 2, 3, 4, 5]: int list;
+- concat([],[]);
+val it = []: ''~A list, ''~A free;
+Warning: Free type variables at top level.
+- length [1,2,3];
+val it = 3: int;
+- length [[5],[4],[3],[2,1]];
+val it = 4: int;
+- length [];
+val it = 0: int;
+- doubleall [1,3,5,7];
+val it = [2, 6, 10, 14]: int list;
+- reverse [1,2,3];
+val it = [3, 2, 1]: int list;
+- reverse nil;
+val it = []: ''~A list, ''~A free;
+Warning: Free type variables at top level.
+- (1,2) = (2,3);
+val it = false: bool;
+- [1,2] = [1,2,3];
+val it = false: bool;
+- [1,2] <> [1,2,3];
+val it = true: bool;
+
+SML 38-44. Two versions of reverse and partial application
+- reverse;
+val it = fn: ∀ ''a . ''a list → ''a list;
+- Patterns.reverse;
+val it = fn: ∀ 'a . 'a list → 'a list;
+- reverse1 [1.0,2.0,3.0];
+val it = [3.0, 2.0, 1.0]: real list;
+- apply(square,[2,3,4]);
+val it = [4, 9, 16]: int list;
+- apply(double,[1,3,5,7]);
+val it = [2, 6, 10, 14]: int list;
+- map double [1,3,5,7];
+val it = [2, 6, 10, 14]: int list;
+- exp1 3;
+val it = fn: int → int;
+- exp1 10;
+val it = fn: int → int;
+- powerOfThree 4;
+val it = 81: int;
+
+SML 46-55. Constructors and tree traversals
+- plus (Suc Zero) (Suc Zero);
+val it = Suc (Suc Zero): Nat;
+- times (Suc Zero) (Suc Zero);
+val it = Suc Zero: Nat;
+- natint (Suc (Suc (Suc Zero)));
+val it = 3: int;
+- intnat 3;
+val it = Suc (Suc (Suc Zero)): Nat;
+- lookup(Tree,6);
+val it = true: bool;
+- lookup(Tree,1);
+val it = false: bool;
+- lookup(Tree,8);
+val it = true: bool;
+- lookup(Tree,9);
+val it = false: bool;
+- lookup(btempty,6);
+val it = false: bool;
+- inorder Tree;
+val it = [2, 3, 5, 6, 7, 8]: int list;
+- preorder Tree;
+val it = [2, 3, 7, 6, 5, 8]: int list;
+- postorder Tree;
+val it = [5, 6, 8, 7, 3, 2]: int list;
+- inorder Expression;
+val it = ["2", "+", "5", "*", "3", "*", "4", "+", "1", "*", "6"]: string list;
+- preorder Expression;
+val it = ["+", "*", "+", "2", "5", "*", "3", "4", "*", "1", "6"]: string list;
+- postorder Expression;
+val it = ["2", "5", "+", "3", "4", "*", "*", "1", "6", "*", "+"]: string list;
+
+SMLExercises
+- Exercises.pair;
+val it = (4, 2.5): int * real;
+- Exercises.first;
+val it = fn: int * real → int;
+- Exercises.flags;
+val it = [true, false]: bool list;
+- Exercises.groups;
+val it = [[true, false], [], [true]]: bool list list;
+- Exercises.f;
+val it = fn: int * real → real;
+- fib 7;
+val it = 21: int;
+- Previous.fib 7;
+val it = 13: int;
+- addFive [1,2,3];
+val it = [6, 7, 8]: int list;
+- addFiveMap [1,2,3];
+val it = [6, 7, 8]: int list;
+
+Load functions.sml first. Each check raises Fail on a mismatch.
+
+Introduction 29-30 and SML 7, 13-18 | Expressions, types and bindings
+PASS  Intro.numbers = [1,4,5]
+PASS  Intro.pair = (1,1)
+PASS  Intro.f (~4) = 16
+PASS  near (f (2.0,3.0), 8.5)
+PASS  near (f (~1.5,~2.0), 1.75)
+PASS  (3 : int) = 3
+PASS  3+2 = 5
+PASS  near (sqrt(2.0), 1.414213562373095)
+PASS  not(true) = false
+PASS  (true andalso false) = false
+PASS  false orelse true
+PASS  (~1.2 : real) < 0.0
+PASS  near (1.5e12, 1500000000000.0)
+PASS  (~12 : int) + 14 = 2
+PASS  3+5 = 8
+PASS  String.size "nine" = 4 andalso String.size "" = 0
+PASS  three = 3
+PASS  five = 5
+PASS  three + five = 8
+PASS  double(222) = 444
+PASS  double 0 = 0
+PASS  double (~3) = ~6
+PASS  max(3,2,2) = 3
+PASS  max(1,8,2) = 8
+PASS  max(1,2,7) = 7
+PASS  max(4,4,1) = 4
+PASS  max(~5,~5,~5) = ~5
+
+SML 19-20 | Recursive numbers
+PASS  factorial 0 = 1
+PASS  factorial 1 = 1
+PASS  factorial 5 = 120
+PASS  factorial 10 = 3628800
+PASS  (factorial (~1); false) handle Domain => true
+PASS  gcd(12,30) = 6
+PASS  gcd(1,20) = 1
+PASS  gcd(126,2357) = 1
+PASS  gcd(125,56345) = 5
+PASS  gcd(30,12) = 6
+PASS  gcd(7,7) = 7
+PASS  (gcd(0,9); false) handle Domain => true
+
+SML 22-28 | Tuple selectors, lists and constructors
+PASS  #1(t1) = 1
+PASS  #1(t2) = 4
+PASS  near (#1(#2(t2)), 5.0)
+PASS  #2(#2(t2)) = 6
+PASS  #3(t3) = "nine"
+PASS  ([1,2,3] : int list) = [1,2,3]
+PASS  map not [true,false,true] = [false,true,false]
+PASS  List.concat [[1,2,3],[4,5],[6]] = [1,2,3,4,5,6]
+PASS  ([] : int list) = nil
+PASS  hd [1,2,3] = 1
+PASS  hd [[1,2],[3]] = [1,2]
+PASS  tl [1,2,3] = [2,3]
+PASS  tl [[1,2],[3]] = [[3]]
+PASS  (hd []; false) handle Empty => true
+PASS  (tl []; false) handle Empty => true
+PASS  5::[] = [5]
+PASS  1::[2,3] = [1,2,3]
+PASS  [1,2]::[[3],[4,5,6,7]] = [[1,2],[3],[4,5,6,7]]
+PASS  not ([1,2] = [2,1])
+PASS  tl [1] = []
+
+SML 29-40 | Lists, equality and pattern matching
+PASS  concat([1,2],[3]) = [1,2,3]
+PASS  concat([],[1,2]) = [1,2]
+PASS  concat([1,2],[]) = [1,2]
+PASS  concat([1,2],[3,4,5]) = [1,2,3,4,5]
+PASS  concat([],[]) = ([] : int list)
+PASS  concat(["a"],["b"]) = ["a"] @ ["b"]
+PASS  Patterns.concat([1,2],[3,4]) = [1,2,3,4]
+PASS  Patterns.concat([],[false]) = [false]
+PASS  length [1,2,3] = 3
+PASS  length [[5],[4],[3],[2,1]] = 4
+PASS  length [] = 0
+PASS  doubleall [1,3,5,7] = [2,6,10,14]
+PASS  doubleall [~2,0,2] = [~4,0,4]
+PASS  doubleall [] = []
+PASS  reverse [1,2,3] = [3,2,1]
+PASS  reverse nil = ([] : int list)
+PASS  not ((1,2) = (2,3))
+PASS  not ([1,2] = [1,2,3])
+PASS  [1,2] <> [1,2,3]
+PASS  Patterns.reverse [1,2,3] = [3,2,1]
+PASS  Patterns.reverse ["x","y","y"] = ["y","y","x"]
+PASS  Patterns.reverse [] = ([] : string list)
+PASS  fact 0 = 1
+PASS  fact 6 = 720
+PASS  List.all (fn n => fact n = factorial n) [0,1,2,3,4,5,6,7,8,9,10]
+PASS  (fact (~2); false) handle Domain => true
+PASS  reverse1 [] = ([] : int list)
+PASS  map Real.round (reverse1 [1.0,2.0,3.0]) = [3,2,1]
+PASS  near (hd (Patterns.reverse [1.5,2.5]), 2.5)
+PASS  reverse1 (reverse1 [4,4,0,~1]) = [4,4,0,~1]
+
+SML 41-44 | Higher-order functions and powers
+PASS  square (~4) = 16
+PASS  apply(square,[2,3,4]) = [4,9,16]
+PASS  apply(double,[1,3,5,7]) = [2,6,10,14]
+PASS  apply(double,[]) = []
+PASS  apply(not,[true,false]) = [false,true]
+PASS  apply(double,[~2,1,4]) = map double [~2,1,4]
+PASS  exp(3,0) = 1
+PASS  exp(0,4) = 0
+PASS  exp(~2,3) = ~8
+PASS  exp(2,10) = 1024
+PASS  exp1 3 0 = 1
+PASS  exp1 2 5 = 32
+PASS  powerOfThree 4 = 81
+PASS  powerOfTen 3 = 1000
+PASS  List.all (fn n => exp(3,n) = exp1 3 n) [0,1,2,3,4,5,6]
+PASS  (exp(3,~1); false) handle Domain => true
+PASS  (exp1 3 (~1); false) handle Domain => true
+
+SML 46-47 | Peano arithmetic
+PASS  plus (Suc Zero) (Suc Zero) = Suc (Suc Zero)
+PASS  times (Suc Zero) (Suc Zero) = Suc Zero
+PASS  natint (Suc (Suc (Suc Zero))) = 3
+PASS  intnat 3 = Suc (Suc (Suc Zero))
+PASS  intnat 0 = Zero andalso natint Zero = 0
+PASS  plus Zero (intnat 4) = intnat 4
+PASS  plus (intnat 4) Zero = intnat 4
+PASS  times (intnat 7) Zero = Zero
+PASS  times Zero (intnat 7) = Zero
+PASS  natint (plus (intnat 2) (intnat 5)) = 7
+PASS  natint (times (intnat 3) (intnat 4)) = 12
+PASS  List.all (fn n => natint (intnat n) = n) (List.tabulate (21,fn n => n))
+PASS  (intnat (~1); false) handle Domain => true
+
+SML 48-55 | Binary search, traversal and labels
+PASS  lookup(Tree,6)
+PASS  not (lookup(Tree,1))
+PASS  not (lookup(Tree,9))
+PASS  lookup(Tree,8)
+PASS  not (lookup(btempty,6))
+PASS  lookup(Tree,2)
+PASS  lookup(Tree,5)
+PASS  not (lookup(Tree,4))
+PASS  inorder Tree = [2,3,5,6,7,8]
+PASS  preorder Tree = [2,3,7,6,5,8]
+PASS  postorder Tree = [5,6,8,7,3,2]
+PASS  inorder Expression = ["2","+","5","*","3","*","4","+","1","*","6"]
+PASS  preorder Expression = ["+","*","+","2","5","*","3","4","*","1","6"]
+PASS  postorder Expression = ["2","5","+","3","4","*","*","1","6","*","+"]
+PASS  inorder btempty = ([] : int list)
+PASS  preorder btempty = ([] : int list)
+PASS  postorder btempty = ([] : int list)
+PASS  label Tree1 = 3 andalso inorder Tree1 = [3]
+PASS  label (left_subtree Tree2) = 1
+PASS  right_subtree Tree2 = btempty
+PASS  label (left_subtree Tree3) = 4
+PASS  label (right_subtree Tree3) = 12
+PASS  inorder Tree3 = [4,7,12]
+PASS  preorder Tree4 = ["*","/","-","7","a","5","exp","+","a","b","3"]
+PASS  label (right_subtree Tree4) = "exp"
+PASS  left_subtree (btempty : int BinaryTree) = btempty
+PASS  right_subtree (btempty : int BinaryTree) = btempty
+PASS  (label btempty; false) handle label_has_nil_argument => true
+
+SMLExercises | Typed values, Fibonacci and adding five
+PASS  Exercises.first Exercises.pair = 4
+PASS  Exercises.first (~2,3.5) = ~2
+PASS  Exercises.flags = [true,false]
+PASS  Exercises.groups = [[true,false],[],[true]]
+PASS  near (Exercises.f (3,9.0), 3.0)
+PASS  near (Exercises.f (0,9.0), 9.0)
+PASS  map fib [0,1,2,3,4,5,6,7] = [1,1,2,3,5,8,13,21]
+PASS  fib 10 = 89
+PASS  Previous.fib 7 = 13
+PASS  (fib (~1); false) handle Domain => true
+PASS  addFive [] = []
+PASS  addFive [0,~5,2] = [5,0,7]
+PASS  addFiveMap [] = []
+PASS  addFiveMap [0,~5,2] = [5,0,7]
+PASS  addFive [~6,1,2,3,3] = addFiveMap [~6,1,2,3,3]
+
+Expected type errors | Each expression is compiled separately
+PASS  Rejected double(2.0);
+      Type clash. Functions of type "int → int" cannot take an argument of type "real": Cannot merge "int" and "real".
+PASS  Rejected #4(t3);
+      Type clash. Functions of type "{4: 'a, ...} → 'a" cannot take an argument of type "int * real * string": Records don't agree on members ("4" occurs only once.)
+PASS  Rejected [1,[2]];
+      Type clash. Functions of type "'a * 'a list → 'a list" cannot take an argument of type "int * int list list": Cannot merge "int list" and "int".
+PASS  Rejected [1]::[2,3];
+      Type clash. Functions of type "'a * 'a list → 'a list" cannot take an argument of type "int list * int list": Cannot merge "int" and "int list".
+PASS  Rejected 1.2 = 1.2;
+      Type clash. Functions of type "''a * ''a → bool" cannot take an argument of type "real * real": Type "real" does not admit equality.
+PASS  Rejected reverse [1.0,2.0];
+      Type clash. Functions of type "''a list → ''a list" cannot take an argument of type "real list": Type "real" does not admit equality.
+
+162 SML assertions passed. 6 expected type errors confirmed.

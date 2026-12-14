@@ -1,0 +1,181 @@
+(* Load functions.sml first. Each check raises Fail on a mismatch. *)
+fun check true = () | check false = raise Fail "SML check failed";
+fun near (x : real, y : real) = abs (x-y) < 1.0E~10;
+
+(* Introduction 29-30 and SML 7, 13-18 | Expressions, types and bindings *)
+check (Intro.numbers = [1,4,5]);
+check (Intro.pair = (1,1));
+check (Intro.f (~4) = 16);
+check (near (f (2.0,3.0), 8.5));
+check (near (f (~1.5,~2.0), 1.75));
+check ((3 : int) = 3);
+check (3+2 = 5);
+check (near (sqrt(2.0), 1.414213562373095));
+check (not(true) = false);
+check ((true andalso false) = false);
+check (false orelse true);
+check ((~1.2 : real) < 0.0);
+check (near (1.5e12, 1500000000000.0));
+check ((~12 : int) + 14 = 2);
+check (3+5 = 8);
+check (String.size "nine" = 4 andalso String.size "" = 0);
+check (three = 3);
+check (five = 5);
+check (three + five = 8);
+check (double(222) = 444);
+check (double 0 = 0);
+check (double (~3) = ~6);
+check (max(3,2,2) = 3);
+check (max(1,8,2) = 8);
+check (max(1,2,7) = 7);
+check (max(4,4,1) = 4);
+check (max(~5,~5,~5) = ~5);
+
+(* SML 19-20 | Recursive numbers *)
+check (factorial 0 = 1);
+check (factorial 1 = 1);
+check (factorial 5 = 120);
+check (factorial 10 = 3628800);
+check ((factorial (~1); false) handle Domain => true);
+check (gcd(12,30) = 6);
+check (gcd(1,20) = 1);
+check (gcd(126,2357) = 1);
+check (gcd(125,56345) = 5);
+check (gcd(30,12) = 6);
+check (gcd(7,7) = 7);
+check ((gcd(0,9); false) handle Domain => true);
+
+(* SML 22-28 | Tuple selectors, lists and constructors *)
+check (#1(t1) = 1);
+check (#1(t2) = 4);
+check (near (#1(#2(t2)), 5.0));
+check (#2(#2(t2)) = 6);
+check (#3(t3) = "nine");
+check (([1,2,3] : int list) = [1,2,3]);
+check (map not [true,false,true] = [false,true,false]);
+check (List.concat [[1,2,3],[4,5],[6]] = [1,2,3,4,5,6]);
+check (([] : int list) = nil);
+check (hd [1,2,3] = 1);
+check (hd [[1,2],[3]] = [1,2]);
+check (tl [1,2,3] = [2,3]);
+check (tl [[1,2],[3]] = [[3]]);
+check ((hd []; false) handle Empty => true);
+check ((tl []; false) handle Empty => true);
+check (5::[] = [5]);
+check (1::[2,3] = [1,2,3]);
+check ([1,2]::[[3],[4,5,6,7]] = [[1,2],[3],[4,5,6,7]]);
+check (not ([1,2] = [2,1]));
+check (tl [1] = []);
+
+(* SML 29-40 | Lists, equality and pattern matching *)
+check (concat([1,2],[3]) = [1,2,3]);
+check (concat([],[1,2]) = [1,2]);
+check (concat([1,2],[]) = [1,2]);
+check (concat([1,2],[3,4,5]) = [1,2,3,4,5]);
+check (concat([],[]) = ([] : int list));
+check (concat(["a"],["b"]) = ["a"] @ ["b"]);
+check (Patterns.concat([1,2],[3,4]) = [1,2,3,4]);
+check (Patterns.concat([],[false]) = [false]);
+check (length [1,2,3] = 3);
+check (length [[5],[4],[3],[2,1]] = 4);
+check (length [] = 0);
+check (doubleall [1,3,5,7] = [2,6,10,14]);
+check (doubleall [~2,0,2] = [~4,0,4]);
+check (doubleall [] = []);
+check (reverse [1,2,3] = [3,2,1]);
+check (reverse nil = ([] : int list));
+check (not ((1,2) = (2,3)));
+check (not ([1,2] = [1,2,3]));
+check ([1,2] <> [1,2,3]);
+check (Patterns.reverse [1,2,3] = [3,2,1]);
+check (Patterns.reverse ["x","y","y"] = ["y","y","x"]);
+check (Patterns.reverse [] = ([] : string list));
+check (fact 0 = 1);
+check (fact 6 = 720);
+check (List.all (fn n => fact n = factorial n) [0,1,2,3,4,5,6,7,8,9,10]);
+check ((fact (~2); false) handle Domain => true);
+check (reverse1 [] = ([] : int list));
+check (map Real.round (reverse1 [1.0,2.0,3.0]) = [3,2,1]);
+check (near (hd (Patterns.reverse [1.5,2.5]), 2.5));
+check (reverse1 (reverse1 [4,4,0,~1]) = [4,4,0,~1]);
+
+(* SML 41-44 | Higher-order functions and powers *)
+check (square (~4) = 16);
+check (apply(square,[2,3,4]) = [4,9,16]);
+check (apply(double,[1,3,5,7]) = [2,6,10,14]);
+check (apply(double,[]) = []);
+check (apply(not,[true,false]) = [false,true]);
+check (apply(double,[~2,1,4]) = map double [~2,1,4]);
+check (exp(3,0) = 1);
+check (exp(0,4) = 0);
+check (exp(~2,3) = ~8);
+check (exp(2,10) = 1024);
+check (exp1 3 0 = 1);
+check (exp1 2 5 = 32);
+check (powerOfThree 4 = 81);
+check (powerOfTen 3 = 1000);
+check (List.all (fn n => exp(3,n) = exp1 3 n) [0,1,2,3,4,5,6]);
+check ((exp(3,~1); false) handle Domain => true);
+check ((exp1 3 (~1); false) handle Domain => true);
+
+(* SML 46-47 | Peano arithmetic *)
+check (plus (Suc Zero) (Suc Zero) = Suc (Suc Zero));
+check (times (Suc Zero) (Suc Zero) = Suc Zero);
+check (natint (Suc (Suc (Suc Zero))) = 3);
+check (intnat 3 = Suc (Suc (Suc Zero)));
+check (intnat 0 = Zero andalso natint Zero = 0);
+check (plus Zero (intnat 4) = intnat 4);
+check (plus (intnat 4) Zero = intnat 4);
+check (times (intnat 7) Zero = Zero);
+check (times Zero (intnat 7) = Zero);
+check (natint (plus (intnat 2) (intnat 5)) = 7);
+check (natint (times (intnat 3) (intnat 4)) = 12);
+check (List.all (fn n => natint (intnat n) = n) (List.tabulate (21,fn n => n)));
+check ((intnat (~1); false) handle Domain => true);
+
+(* SML 48-55 | Binary search, traversal and labels *)
+check (lookup(Tree,6));
+check (not (lookup(Tree,1)));
+check (not (lookup(Tree,9)));
+check (lookup(Tree,8));
+check (not (lookup(btempty,6)));
+check (lookup(Tree,2));
+check (lookup(Tree,5));
+check (not (lookup(Tree,4)));
+check (inorder Tree = [2,3,5,6,7,8]);
+check (preorder Tree = [2,3,7,6,5,8]);
+check (postorder Tree = [5,6,8,7,3,2]);
+check (inorder Expression = ["2","+","5","*","3","*","4","+","1","*","6"]);
+check (preorder Expression = ["+","*","+","2","5","*","3","4","*","1","6"]);
+check (postorder Expression = ["2","5","+","3","4","*","*","1","6","*","+"]);
+check (inorder btempty = ([] : int list));
+check (preorder btempty = ([] : int list));
+check (postorder btempty = ([] : int list));
+check (label Tree1 = 3 andalso inorder Tree1 = [3]);
+check (label (left_subtree Tree2) = 1);
+check (right_subtree Tree2 = btempty);
+check (label (left_subtree Tree3) = 4);
+check (label (right_subtree Tree3) = 12);
+check (inorder Tree3 = [4,7,12]);
+check (preorder Tree4 = ["*","/","-","7","a","5","exp","+","a","b","3"]);
+check (label (right_subtree Tree4) = "exp");
+check (left_subtree (btempty : int BinaryTree) = btempty);
+check (right_subtree (btempty : int BinaryTree) = btempty);
+check ((label btempty; false) handle label_has_nil_argument => true);
+
+(* SMLExercises | Typed values, Fibonacci and adding five *)
+check (Exercises.first Exercises.pair = 4);
+check (Exercises.first (~2,3.5) = ~2);
+check (Exercises.flags = [true,false]);
+check (Exercises.groups = [[true,false],[],[true]]);
+check (near (Exercises.f (3,9.0), 3.0));
+check (near (Exercises.f (0,9.0), 9.0));
+check (map fib [0,1,2,3,4,5,6,7] = [1,1,2,3,5,8,13,21]);
+check (fib 10 = 89);
+check (Previous.fib 7 = 13);
+check ((fib (~1); false) handle Domain => true);
+check (addFive [] = []);
+check (addFive [0,~5,2] = [5,0,7]);
+check (addFiveMap [] = []);
+check (addFiveMap [0,~5,2] = [5,0,7]);
+check (addFive [~6,1,2,3,3] = addFiveMap [~6,1,2,3,3]);
